@@ -7,7 +7,7 @@ import numpy as np
 import pandas as pd
 from PIL import Image
 
-from src.common import improvement, read_json
+from src.common import improvement, read_json, write_json
 from src.series.data import features, load
 from src.vision.data import load_split
 from src.review import COLUMNS, validated
@@ -48,7 +48,7 @@ def run(data_root, work_root, reports, figures, reviews="local/reviews.csv"):
         ax.plot(h.epoch, h.validation_loss, label="Validation")
         ax.set(xlabel="Epoch", ylabel="MSE (standardized target)" if "series" in path.name else "Cross entropy", title=path.stem)
         ax.legend(); ax.grid(alpha=.2); fig.tight_layout()
-        fig.savefig(figures / (path.stem+".png"), dpi=140); plt.close(fig)
+        fig.savefig(figures / (path.stem+".png"), dpi=140, bbox_inches="tight"); plt.close(fig)
     level = read_json(work_root / "series_level.json")
     delta = read_json(work_root / "series_delta.json") if (work_root / "series_delta.json").exists() else None
     diagnosis += ["", "## 시계열 가설과 조치", "",
@@ -74,15 +74,19 @@ def run(data_root, work_root, reports, figures, reviews="local/reviews.csv"):
                      "그러나 사람 검토 없이 특정 배경·가림·라벨 문제를 원인이라고 정하지 않는다.")
     try:
         reviewed = validated(reviews, work_root)
+        review_count = len(reviewed)
         reviewed[COLUMNS].to_csv(reports / "errors.csv", index=False)
         diagnosis += [f"사람 검토 완료 {len(reviewed)}건. 태그 빈도: {reviewed.tag.value_counts().to_dict()}."]
         gallery_rows = reviewed.head(30)
         gallery_title = "Human-reviewed Validation errors"
+        write_json(reports / "tag_counts.json", {"counts": reviewed.tag.value_counts().to_dict(), "denominator": review_count})
     except (ValueError, FileNotFoundError) as exc:
+        review_count = 0
         pd.DataFrame(columns=COLUMNS).to_csv(reports / "errors.csv", index=False)
         diagnosis += [f"**MANUAL**: {exc}. 태그와 관찰은 꾸며 넣지 않았다. 이미지 개선 학습은 검토 완료 후 새 실험 디렉터리에서 수행한다."]
         gallery_rows = pd.read_csv(reviews).head(30) if Path(reviews).exists() else pd.DataFrame()
         gallery_title = "UNREVIEWED Validation errors (tags pending)"
+        write_json(reports / "tag_counts.json", {"status": "MANUAL", "counts": {}, "denominator": 0})
     if len(gallery_rows):
         fig, axes = plt.subplots(5, 6, figsize=(13, 11))
         for ax in axes.flat:
@@ -91,22 +95,23 @@ def run(data_root, work_root, reports, figures, reviews="local/reviews.csv"):
             ax.imshow(Image.open(row.file))
             tag = row.tag if pd.notna(row.tag) else "UNREVIEWED"
             ax.set_title(f'{row.image_id}\n{row.true_label} -> {row.predicted_label}\n{tag}', fontsize=8)
-        fig.suptitle(gallery_title); fig.tight_layout(rect=(0, 0, 1, .96))
-        fig.savefig(figures / "tag_gallery.png", dpi=140); plt.close(fig)
+        fig.suptitle(gallery_title + "\n0=cat, 1=dog, 2=deer, 3=horse, 4=bird")
+        fig.tight_layout(rect=(0, 0, 1, .94))
+        fig.savefig(figures / "tag_gallery.png", dpi=140, bbox_inches="tight"); plt.close(fig)
     (reports / "diagnosis.md").write_text("\n".join(diagnosis)+"\n", encoding="utf-8")
     table = pd.read_csv(reports / "test_series_predictions.csv", parse_dates=["Date"])
     fig, ax = plt.subplots(figsize=(10, 4))
     ax.plot(table.Date, table.actual, color="blue", label="Actual")
     ax.plot(table.Date, table[result["lock"]["series"]], color="red", linestyle="--", label="Prediction: "+result["lock"]["series"])
     ax.set(xlabel="Test target date", ylabel="AAPL Close (USD)", title="One-step forecast; previous actual observed daily")
-    ax.legend(); fig.autofmt_xdate(); fig.tight_layout(); fig.savefig(figures / "forecast.png", dpi=140); plt.close(fig)
+    ax.legend(); fig.autofmt_xdate(); fig.tight_layout(); fig.savefig(figures / "forecast.png", dpi=140, bbox_inches="tight"); plt.close(fig)
     names = list(result["series"])
     fig, axes = plt.subplots(1, 2, figsize=(12, 4))
     for ax, metric in zip(axes, ["MAE", "RMSE"]):
         ax.bar(names, [result["series"][n][metric] for n in names])
         ax.set(ylabel=metric+" (USD)", title="Same Test dates")
         ax.tick_params(axis="x", rotation=45)
-    fig.tight_layout(); fig.savefig(figures / "baseline_errors.png", dpi=140); plt.close(fig)
+    fig.tight_layout(); fig.savefig(figures / "baseline_errors.png", dpi=140, bbox_inches="tight"); plt.close(fig)
     frame, a, manifest = load(data_root)
     changed = frame.copy()
     cutoff = a["boundaries"][1]
@@ -120,4 +125,18 @@ def run(data_root, work_root, reports, figures, reviews="local/reviews.csv"):
         raise AssertionError("leakage checks failed")
     leakage = f'''# 누수 검사\n\n- PASS 미래 가격 100배 교란에도 해당일 및 과거 lag/rolling 피처 불변: {invariant}\n- PASS 마지막 입력 날짜 < 목표 날짜: {causal}\n- PASS 모든 시계열 모델 Test 날짜 해시 동일: {same_dates}\n- PASS 이미지 Train/Validation 원본 ID 교집합 {len(image_overlap)}건\n- Test 원본은 test: 접두사, Train/Validation은 train: 접두사로 공식 분할 유지\n- 원자료 70%, 80% 경계 인덱스: {manifest['boundaries']}\n- Train scaler fit: {manifest['scaler']['fit_first']} ~ {manifest['scaler']['fit_last']}\n- Train mean={a['mean']:.12g}, std={a['std']:.12g}; 미래에 refit하지 않음\n- 분할별 목표 개수: {manifest['counts']}\n- 첫 Validation 목표 {a['dates'][a['split']=='Validation'][0]}, 직전 입력 {a['last_dates'][a['split']=='Validation'][0]}\n- 첫 Test 목표 {a['dates'][a['split']=='Test'][0]}, 직전 입력 {a['last_dates'][a['split']=='Test'][0]}\n- 원자료 정렬 후 shift(1), rolling; 첫 30행만 Train에서 제외. backfill 없음.\n- 1단계 예측이므로 이전 구간의 실제 과거 관측치 허용. 다단계 미래예측 실험이 아님.\n'''
     (reports / "leakage.md").write_text(leakage, encoding="utf-8")
+    summary = ["# 실측 요약", "", "전체 판정: " + ("사람 검토 완료, 개선 실험 별도 확인" if review_count >= 30 else "MANUAL — 사람 검토 및 이미지 개선 미완료"), "",
+               "|이미지 방식|15 epochs 완료|Test 정확도 (%)|Test 분모|", "|---|---|---:|---:|"]
+    for name, value in result["vision"].items():
+        summary.append(f'|{name}|완료|{100*value["accuracy"]:.2f}|{value["n"]}|')
+    summary += ["", "|시계열|Test MAE (USD)|Test RMSE (USD)|분모|", "|---|---:|---:|---:|"]
+    for name in ("Naive", "level", "delta"):
+        value = result["series"][name]
+        summary.append(f'|{name}|{value["MAE"]:.6f}|{value["RMSE"]:.6f}|{value["n"]}|')
+    summary += ["", f'Validation 기준으로 잠근 후보: 이미지 **{result["lock"]["vision"]}**, 시계열 **{result["lock"]["series"]}**.',
+                "원자료는 CIFAR-10 공식 분할과 AAPL 실제 1,258일이다. 실제 학습과 합성 단위 테스트를 분리했다.",
+                f"사람 검토 {review_count}/30건. 오분류 검토표는 빈칸을 유지하며 사람 관찰을 작성하지 않았다.",
+                "모델과 원본 데이터는 local/에만 있고, 출처/해시/분할/epoch 곡선/예측표는 reports/에 남긴다.",
+                "단위 테스트는 tests.log, 새 clone 재현은 reproduction.md를 확인한다. 원격 미설정이며 push는 수행하지 않았다."]
+    (reports / "results.md").write_text("\n".join(summary)+"\n", encoding="utf-8")
     return result

@@ -1,0 +1,12 @@
+{
+  "started_utc": "2026-12-28T05:23:56.223425+00:00",
+  "ended_utc": "2026-12-28T05:24:01.177628+00:00",
+  "command": [
+    "python",
+    "main.py",
+    "validate-reviews",
+    "--reviews",
+    "local/reviews.csv"
+  ],
+  "exit_code": 1
+}

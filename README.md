@@ -50,6 +50,8 @@ GRU는 `(B,30,1)→hidden32→Linear(1)`, MSE, Adam 0.001, batch32, shuffle=Fals
 
 ## 결과와 증빙
 
+실제 Test 5,000장 정확도는 random **27.18%**, probe **70.26%**, finetune **69.72%**였다. 고정 Test 252일 MAE는 Naive **2.141785 USD**, 가격 수준 GRU **7.902819 USD**, 변화량 GRU **2.143183 USD**다. 변화량 모델은 초기 GRU를 개선했지만 Naive보다 약간 나빴다. 자동 단위 테스트 **30/30 통과**, 사람 오분류 검토는 **0/30**이므로 전체 상태는 **MANUAL**이다.
+
 - [실측 요약](reports/results.md), [Test 전체 비교](reports/comparison.md), [기계 판독 지표](reports/metrics.json)
 - [두 트랙 손실·진단·한계](reports/diagnosis.md), [시간·분할 누수 검사](reports/leakage.md)
 - [단위 테스트 로그](reports/tests.log), [실제 학습 로그](reports/training.log), [환경 버전](reports/environment.txt)

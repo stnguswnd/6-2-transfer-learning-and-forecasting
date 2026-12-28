@@ -1,0 +1,21 @@
+{
+  "run_id": "random",
+  "mode": "random",
+  "epochs": 15,
+  "best_epoch": 2,
+  "best_validation_loss": 1.6688588983118533,
+  "split_hash": "cd10070308d2ac0b29a18d1625b633b5f0ba312e945aefe66e21c2c414dfefd0",
+  "extra": null,
+  "device": "cpu",
+  "seconds": 192.64283470000373,
+  "completed_utc": "2026-12-28T05:16:44.499308+00:00",
+  "seed": 42,
+  "batch": 16,
+  "head_lr": 0.001,
+  "backbone_lr": 0.001,
+  "frozen_bn_max_change": 195.0,
+  "quick": false,
+  "train_count": 200,
+  "validation_count": 1500,
+  "image_size": 96
+}

@@ -1,0 +1,18 @@
+{
+  "locked_utc": "2026-12-28T05:24:11.375673+00:00",
+  "vision": "probe",
+  "series": "delta",
+  "selection_rule": "vision minimum Validation CE; series minimum Validation MAE",
+  "candidates": {
+    "vision_finetune.json": "a9b872821181b15ad433e385579f8737af823f836eaa07089e339c2ed1cb01d6",
+    "vision_probe.json": "b448942104b5a2138c7da13fe00498ea0429150d0a26a2cd4e93369821e92b70",
+    "vision_random.json": "e519ca1e03caab742f5fa472a12b7005f694c1c989237756c497e5b16fdcdf3a",
+    "series_delta.json": "6cc9a0453fd831794cfa3bef7d07e72be44091954a288a606642ab63cd4b3642",
+    "series_level.json": "62fe9f8f6d59e6981cd9953b52248a67c2c35a948ed5952fc575f127d973da36",
+    "vision_finetune.pt": "ae24cbe849b844b990bc5577a67b9e5c24be999672f22948105764183d686133",
+    "vision_probe.pt": "9ded3c07f4199679084d29b5ac0da987d9d9eac66214af82e3e7335a4a8447ce",
+    "vision_random.pt": "d1e6937c0c68d93c66041dcef84ffad548cae3bdd4f9850755fa5bc7233e9350",
+    "series_delta.pt": "90c55d683a46466116d978428da9cbd2f0875b90f013095c59079dd0255ba0dd",
+    "series_level.pt": "93b3b155c25eb7322d83cbecbe9b2e56690970fcd8762720ea493fc0f82c366a"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "run_id": "level",
+  "best_epoch": 80,
+  "epochs": 80,
+  "max_epochs": 80,
+  "baseline_created_utc": "2026-12-28T04:42:47.547151+00:00",
+  "completed_utc": "2026-12-28T05:19:00.428484+00:00",
+  "split_hash": "067e05e3a77beaf4a21224a69126cc0108d6dfad65d10c68ab3fad471969aed0",
+  "validation_metrics": {
+    "MAE": 2.179468583901347,
+    "RMSE": 2.686695567678794,
+    "MAPE": 1.1818164385831635,
+    "MAPE_excluded_zero": 0,
+    "n": 126
+  },
+  "hidden": 32,
+  "window": 30,
+  "lr": 0.001,
+  "delta": false,
+  "device": "cpu",
+  "seconds": 36.2812451000209,
+  "quick": false,
+  "train_count": 850,
+  "validation_count": 126,
+  "seed": 42,
+  "improvement_reason": null
+}

@@ -1,0 +1,18 @@
+series level 1: Train 0.644602 Validation 1.94549
+series level 5: Train 0.0460812 Validation 0.120245
+series level 10: Train 0.0217099 Validation 0.0617091
+series level 15: Train 0.0172021 Validation 0.0425901
+series level 20: Train 0.0166546 Validation 0.0261689
+series level 25: Train 0.0325549 Validation 0.0414985
+series level 30: Train 0.0135473 Validation 0.0155163
+series level 35: Train 0.0124966 Validation 0.018158
+series level 40: Train 0.0126566 Validation 0.0122487
+series level 45: Train 0.0182073 Validation 0.0188078
+series level 50: Train 0.014714 Validation 0.00993284
+series level 55: Train 0.0122212 Validation 0.0140741
+series level 60: Train 0.0110548 Validation 0.00921968
+series level 65: Train 0.0121471 Validation 0.0121603
+series level 70: Train 0.0132321 Validation 0.00812319
+series level 75: Train 0.0138001 Validation 0.0128167
+series level 80: Train 0.0116465 Validation 0.00758565
+{'run_id': 'level', 'best_epoch': 80, 'epochs': 80, 'max_epochs': 80, 'baseline_created_utc': '2026-12-28T04:42:47.547151+00:00', 'completed_utc': '2026-12-28T05:19:00.428484+00:00', 'split_hash': '067e05e3a77beaf4a21224a69126cc0108d6dfad65d10c68ab3fad471969aed0', 'validation_metrics': {'MAE': 2.179468583901347, 'RMSE': 2.686695567678794, 'MAPE': 1.1818164385831635, 'MAPE_excluded_zero': 0, 'n': 126}, 'hidden': 32, 'window': 30, 'lr': 0.001, 'delta': False, 'device': 'cpu', 'seconds': 36.2812451000209, 'quick': False, 'train_count': 850, 'validation_count': 126, 'seed': 42, 'improvement_reason': None}
