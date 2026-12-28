@@ -13,6 +13,10 @@ from src.vision.data import load_split
 from src.review import COLUMNS, validated
 
 
+def number(value, digits=3):
+    return "N/A" if value is None else f"{value:.{digits}f}"
+
+
 def run(data_root, work_root, reports, figures, reviews="local/reviews.csv"):
     data_root, work_root, reports, figures = map(Path, [data_root, work_root, reports, figures])
     figures.mkdir(parents=True, exist_ok=True)
@@ -20,14 +24,14 @@ def run(data_root, work_root, reports, figures, reviews="local/reviews.csv"):
     text = ["# 동일 Test 구간 비교", "", "가격 오차 단위는 AAPL의 원 가격 단위 USD다. 원화 환산이 아니다.", "",
             "|방법|MAE (USD)|RMSE (USD)|MAPE (%)|0 제외|분모|", "|---|---:|---:|---:|---:|---:|"]
     for name, m in result["series"].items():
-        text.append(f'|{name}|{m["MAE"]:.6f}|{m["RMSE"]:.6f}|{m["MAPE"]:.4f}|{m["MAPE_excluded_zero"]}|{m["n"]}|')
+        text.append(f'|{name}|{m["MAE"]:.6f}|{m["RMSE"]:.6f}|{number(m["MAPE"],4)}|{m["MAPE_excluded_zero"]}|{m["n"]}|')
     text += ["", "## 각 기준 대비 개선율", "", "100 × (기준 − 모델) / 기준. 음수는 악화, 0인 분모는 N/A.", "",
              "|기준|모델|MAE 개선율 (%)|RMSE 개선율 (%)|", "|---|---|---:|---:|"]
     for base in [n for n in result["series"] if n not in ("level", "delta")]:
         for model in ("level", "delta"):
             if model in result["series"]:
                 b, m = result["series"][base], result["series"][model]
-                text.append(f'|{base}|{model}|{improvement(b["MAE"],m["MAE"]):.3f}|{improvement(b["RMSE"],m["RMSE"]):.3f}|')
+                text.append(f'|{base}|{model}|{number(improvement(b["MAE"],m["MAE"]))}|{number(improvement(b["RMSE"],m["RMSE"]))}|')
     text += ["", "## 이미지", "", "|방식|Test 정확도 (%)|무작위 대비 변화 (%p)|분모|", "|---|---:|---:|---:|"]
     random_accuracy = result["vision"]["random"]["accuracy"]
     for name, m in result["vision"].items():
@@ -57,6 +61,17 @@ def run(data_root, work_root, reports, figures, reviews="local/reviews.csv"):
                   "Train 손실과 Validation 격차는 과적합의 단서지만 단일 시드만으로 원인을 확정하지 않는다. "
                   "영상 크기는 모든 모델 96×96으로 고정했다. 사전학습 표준 224보다 작아 전이 성능에 제약이 있다. "
                   "무작위/미세조정의 backbone 학습률 차이도 초기값 효과의 교란 요인이다."]
+    for name in ("random", "probe", "finetune"):
+        history = pd.read_csv(reports / f"vision_{name}_loss.csv")
+        last = history.iloc[-1]
+        config = read_json(work_root / f"vision_{name}.json")
+        selected = history[history.epoch == config["best_epoch"]].iloc[0]
+        diagnosis.append(f'{name}: 최종 Train 정확도 {100*last.train_accuracy:.2f}%, '
+                         f'Validation {100*last.validation_accuracy:.2f}%, CE gap {last.gap:.6f}. '
+                         f'선택 checkpoint는 {config["best_epoch"]} epoch, '
+                         f'Validation 정확도 {100*selected.validation_accuracy:.2f}%이다.')
+    diagnosis.append("최종 Train 정확도가 매우 높으면서 Validation 성능이 정체하는 양상은 과적합의 근거다. "
+                     "그러나 사람 검토 없이 특정 배경·가림·라벨 문제를 원인이라고 정하지 않는다.")
     try:
         reviewed = validated(reviews, work_root)
         reviewed[COLUMNS].to_csv(reports / "errors.csv", index=False)
@@ -82,7 +97,7 @@ def run(data_root, work_root, reports, figures, reviews="local/reviews.csv"):
     table = pd.read_csv(reports / "test_series_predictions.csv", parse_dates=["Date"])
     fig, ax = plt.subplots(figsize=(10, 4))
     ax.plot(table.Date, table.actual, color="blue", label="Actual")
-    ax.plot(table.Date, table[result["lock"]["series"]], color="red", label="Prediction: "+result["lock"]["series"])
+    ax.plot(table.Date, table[result["lock"]["series"]], color="red", linestyle="--", label="Prediction: "+result["lock"]["series"])
     ax.set(xlabel="Test target date", ylabel="AAPL Close (USD)", title="One-step forecast; previous actual observed daily")
     ax.legend(); fig.autofmt_xdate(); fig.tight_layout(); fig.savefig(figures / "forecast.png", dpi=140); plt.close(fig)
     names = list(result["series"])

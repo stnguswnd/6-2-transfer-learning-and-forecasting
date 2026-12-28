@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 import torch
 
-from src.common import improvement, metrics, write_json
+from src.common import improvement, metrics, write_json, digest
 from src.series.baselines import predict, guard
 from src.series.data import arrays, clean, features, prepare, load
 from src.series.train import Forecast
@@ -109,6 +109,38 @@ class CausalTests(unittest.TestCase):
                 file.write("2025-01-01,100\n")
             with self.assertRaises(ValueError):
                 load(p / "data")
+
+    def test_stale_baseline_rejected(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d); fixture().to_csv(p / "input.csv", index=False)
+            manifest = prepare(p / "data", p / "input.csv", "synthetic unit fixture")
+            write_json(p / "work/baseline.json", dict(split_hash="changed", data_hash=manifest["sha256"]))
+            with self.assertRaisesRegex(ValueError, "stale"):
+                guard(p / "data", p / "work")
+
+    def test_changed_series_configuration_rejected(self):
+        from src.series.baselines import run as baselines
+        from src.series.train import run as training
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d); fixture().to_csv(p / "input.csv", index=False)
+            manifest = prepare(p / "data", p / "input.csv", "synthetic unit fixture")
+            baselines(p / "data", p / "work", p / "reports")
+            write_json(p / "work/series_level.json", dict(split_hash=manifest["split_hash"], max_epochs=1, quick=True))
+            with self.assertRaisesRegex(ValueError, "configuration"):
+                training(p / "data", p / "work", p / "reports", epochs=80)
+
+    def test_changed_locked_checkpoint_rejected(self):
+        from src.evaluate import run as evaluate
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d); fixture().to_csv(p / "input.csv", index=False)
+            prepare(p / "data", p / "input.csv", "synthetic unit fixture")
+            (p / "work").mkdir()
+            checkpoint = p / "work/fixture.pt"
+            checkpoint.write_bytes(b"original fixture; never loaded as a model")
+            write_json(p / "work/evaluation.json", {"lock": {"candidates": {"fixture.pt": digest(checkpoint)}}})
+            checkpoint.write_bytes(b"changed")
+            with self.assertRaisesRegex(ValueError, "candidate changed"):
+                evaluate(p / "data", p / "work", p / "reports")
 
 
 class ModelTests(unittest.TestCase):
