@@ -15,7 +15,12 @@ from src.vision.train import build, predict as image_predict
 def run(data_root, work_root, reports):
     data_root, work_root, reports = Path(data_root), Path(work_root), Path(reports)
     if (work_root / "evaluation.json").exists():
-        return read_json(work_root / "evaluation.json")
+        load(data_root)
+        cached = read_json(work_root / "evaluation.json")
+        for name, expected_hash in cached["lock"]["candidates"].items():
+            if digest(work_root / name) != expected_hash:
+                raise ValueError("a locked candidate changed; cached Test result is not valid for it")
+        return cached
     # No Test numbers are read until this candidate decision is persisted.
     vision = [read_json(p) for p in work_root.glob("vision_*.json")]
     series = [read_json(p) for p in work_root.glob("series_*.json")]
@@ -29,7 +34,9 @@ def run(data_root, work_root, reports):
                 vision=min(vision, key=lambda r: r["best_validation_loss"])["run_id"],
                 series=min(series, key=lambda r: r["validation_metrics"]["MAE"])["run_id"],
                 selection_rule="vision minimum Validation CE; series minimum Validation MAE",
-                candidates={p.name: digest(p) for p in list(work_root.glob("vision_*.json")) + list(work_root.glob("series_*.json"))})
+                candidates={p.name: digest(p) for p in list(work_root.glob("vision_*.json")) + list(work_root.glob("series_*.json"))
+                            + [work_root / f'vision_{r["run_id"]}.pt' for r in vision]
+                            + [work_root / f'series_{r["run_id"]}.pt' for r in series]})
     write_json(work_root / "final_lock.json", lock)
     write_json(reports / "final_lock.json", lock)
     device = setup()

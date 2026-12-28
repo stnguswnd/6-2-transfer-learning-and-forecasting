@@ -20,7 +20,15 @@ def export(data_root, work_root, destination="local/reviews.csv"):
         rows.append(frame)
     if not rows:
         raise ValueError("run vision training before export-errors")
-    errors = pd.concat(rows).drop_duplicates("image_id").head(80).copy()
+    unique = pd.concat(rows).drop_duplicates("image_id")
+    # Round-robin classes avoids a gallery containing only the first class in
+    # the deterministic Validation table. Sampling is from real errors only.
+    sampled = []
+    for _, group in unique.groupby("true_label", sort=True):
+        part = group.sample(n=min(16, len(group)), random_state=42).copy()
+        part["review_order"] = range(len(part))
+        sampled.append(part)
+    errors = pd.concat(sampled).sort_values(["review_order", "true_label"]).copy()
     images = read_images(data_root, [int(i.split(":")[1]) for i in errors.image_id])
     gallery = destination.parent / "gallery"
     gallery.mkdir(parents=True, exist_ok=True)

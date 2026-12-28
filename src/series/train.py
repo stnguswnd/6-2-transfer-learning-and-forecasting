@@ -40,8 +40,8 @@ def run(data_root, work_root, reports, epochs=80, delta=False, quick=False):
     summary_path = work_root / f"series_{run_id}.json"
     if summary_path.exists():
         record = read_json(summary_path)
-        if record["split_hash"] != manifest["split_hash"]:
-            raise ValueError("series run has a stale split")
+        if record["split_hash"] != manifest["split_hash"] or record["max_epochs"] != epochs or record["quick"] != quick:
+            raise ValueError("series run has a different split or configuration; use a new work directory")
         return record
     device = setup()
     model = Forecast().to(device)

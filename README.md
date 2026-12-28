@@ -23,6 +23,8 @@ python -m venv .venv
 
 macOS/Linux에서는 실행 파일을 `.venv/bin/python`으로 바꾼다. CUDA 설치는 선택이며 `requirements-cuda.txt`를 사용할 수 있다. 코드가 CUDA→MPS→CPU 순서로 장치를 선택한다. CPU에서도 모든 경로가 실행된다. 이미지 학습은 15 epochs, 시계열은 최대 80 epochs와 Validation patience 10이다. 축소 실행은 `--quick --epochs 1 --series-epochs 1`과 별도 `--work-dir local/smoke --reports local/smoke_reports`를 함께 지정한다. 축소 실행은 최종 평가가 거부된다.
 
+검증된 기존 데이터 캐시를 공급할 때는 추출한 공식 CIFAR 배치를 새 clone의 `local/data/cifar/cifar-10-batches-py/`에 복사하고 `prepare`를 실행할 수 있다. 가격은 같은 CSV를 `--csv ... --source ...`로 공급한다. 또는 모든 명령에 `--data-dir <검증된 캐시 디렉터리>`를 지정한다. 외부 입력만 공급하며 코드는 다른 저장소에서 import하지 않는다. 사전학습 가중치는 자동 다운로드되며 캐시 위치는 `local/torch-cache/checkpoints/`다.
+
 사람 검토가 아직 없다면 `improve --track series`까지 실행하고, 이미지 개선은 미완료로 기록한 채 `evaluate`, `report`를 수행할 수 있다. `improve --reviews ...` 기본값은 두 트랙이므로 시계열 개선은 수행하고 이미지 검토가 부족하면 비정상 종료한다. 이는 정상적인 검토 차단 동작이다.
 
 ## 데이터와 실행 순서
