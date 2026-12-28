@@ -27,18 +27,25 @@ def make_split(labels, seed=42, train_n=40, validation_n=300):
     return pd.DataFrame(rows)
 
 
-def prepare(root):
+def prepare(root, mirror=None):
     root = Path(root)
     root.mkdir(parents=True, exist_ok=True)
     if (root / "vision_manifest.json").exists():
         load_split(root)
         return read_json(root / "vision_manifest.json")
     # Download official files; Test labels are not accessed for selection/training.
-    raw = datasets.CIFAR10(root=str(root / "cifar"), train=True, download=True)
+    original_url = datasets.CIFAR10.url
+    if mirror:
+        datasets.CIFAR10.url = mirror
+    try:
+        raw = datasets.CIFAR10(root=str(root / "cifar"), train=True, download=True)
+    finally:
+        datasets.CIFAR10.url = original_url
     table = make_split(raw.targets)
     table.to_csv(root / "vision_split.csv", index=False)
     manifest = dict(source="https://www.cs.toronto.edu/~kriz/cifar.html", seed=42,
                     created_utc=timestamp(), split_hash=digest(root / "vision_split.csv"),
+                    archive_url=mirror or original_url, archive_md5=datasets.CIFAR10.tgz_md5,
                     classes=CLASSES, train_per_class=40, validation_per_class=300,
                     majority_accuracy=.2, image_size=SIZE, normalization="ImageNet mean/std")
     write_json(root / "vision_manifest.json", manifest)
