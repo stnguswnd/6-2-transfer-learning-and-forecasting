@@ -21,6 +21,10 @@ def run(data_root, work_root, reports):
     series = [read_json(p) for p in work_root.glob("series_*.json")]
     if not vision or not series or any(r["quick"] for r in vision + series):
         raise ValueError("complete real vision and series runs required for final evaluation")
+    for records, manifest_name in ((vision, "vision_manifest.json"), (series, "series_manifest.json")):
+        current_hash = read_json(data_root / manifest_name)["split_hash"]
+        if any(record["split_hash"] != current_hash for record in records):
+            raise ValueError("candidate split differs from prepared split")
     lock = dict(locked_utc=timestamp(),
                 vision=min(vision, key=lambda r: r["best_validation_loss"])["run_id"],
                 series=min(series, key=lambda r: r["validation_metrics"]["MAE"])["run_id"],

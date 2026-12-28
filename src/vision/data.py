@@ -1,4 +1,5 @@
 from pathlib import Path
+import pickle
 
 import numpy as np
 import pandas as pd
@@ -6,12 +7,39 @@ import torch
 from PIL import Image
 from torch.utils.data import Dataset
 from torchvision import datasets, transforms
+from torchvision.datasets.utils import check_integrity, download_and_extract_archive
 
 from src.common import digest, read_json, timestamp, write_json
 
 CLASSES = ["cat", "dog", "deer", "horse", "bird"]
 CIFAR_LABELS = [3, 5, 4, 7, 2]
 SIZE = 96
+
+
+def batches(root, train=True):
+    """Validate official batch hashes before loading; hold only one batch at a time."""
+    folder = Path(root) / "cifar" / datasets.CIFAR10.base_folder
+    entries = datasets.CIFAR10.train_list if train else datasets.CIFAR10.test_list
+    for name, checksum in entries:
+        path = folder / name
+        if not check_integrity(str(path), checksum):
+            raise ValueError(f"missing or corrupt official CIFAR batch: {name}; run prepare")
+        with path.open("rb") as file:
+            item = pickle.load(file, encoding="latin1")
+        yield item["data"], np.asarray(item["labels"])
+
+
+def read_images(root, indices, train=True):
+    indices = np.asarray(indices, dtype=int)
+    output = np.empty((len(indices), 32, 32, 3), dtype=np.uint8)
+    offset = 0
+    for data, labels in batches(root, train):
+        mask = (indices >= offset) & (indices < offset + len(labels))
+        output[mask] = data[indices[mask] - offset].reshape(-1, 3, 32, 32).transpose(0, 2, 3, 1)
+        offset += len(labels)
+    if (indices < 0).any() or (indices >= offset).any():
+        raise ValueError("image index outside official data")
+    return output
 
 
 def make_split(labels, seed=42, train_n=40, validation_n=300):
@@ -35,13 +63,14 @@ def prepare(root, mirror=None):
         return read_json(root / "vision_manifest.json")
     # Download official files; Test labels are not accessed for selection/training.
     original_url = datasets.CIFAR10.url
-    if mirror:
-        datasets.CIFAR10.url = mirror
-    try:
-        raw = datasets.CIFAR10(root=str(root / "cifar"), train=True, download=True)
-    finally:
-        datasets.CIFAR10.url = original_url
-    table = make_split(raw.targets)
+    folder = root / "cifar" / datasets.CIFAR10.base_folder
+    complete = all(check_integrity(str(folder / name), checksum)
+                   for name, checksum in datasets.CIFAR10.train_list + datasets.CIFAR10.test_list)
+    if not complete:
+        download_and_extract_archive(mirror or original_url, str(root / "cifar"),
+                                     filename=datasets.CIFAR10.filename, md5=datasets.CIFAR10.tgz_md5)
+    labels = np.concatenate([labels.copy() for _, labels in batches(root)])
+    table = make_split(labels)
     table.to_csv(root / "vision_split.csv", index=False)
     manifest = dict(source="https://www.cs.toronto.edu/~kriz/cifar.html", seed=42,
                     created_utc=timestamp(), split_hash=digest(root / "vision_split.csv"),
@@ -81,16 +110,17 @@ def transform(augment=False, extra=None):
 
 class Images(Dataset):
     def __init__(self, root, split, augment=False, extra=None):
-        self.raw = datasets.CIFAR10(root=str(Path(root) / "cifar"), train=split != "Test", download=False)
         if split == "Test":
             rows = []
-            for i, y in enumerate(self.raw.targets):
+            targets = np.concatenate([labels.copy() for _, labels in batches(root, False)])
+            for i, y in enumerate(targets):
                 if y in CIFAR_LABELS:
                     rows.append(dict(image_id=f"test:{i}", index=i, split=split, label=CIFAR_LABELS.index(y)))
             self.table = pd.DataFrame(rows)
         else:
             table = load_split(root)
             self.table = table[table.split == split].reset_index(drop=True)
+        self.images = read_images(root, self.table["index"].to_numpy(), split != "Test")
         self.transform = transform(augment, extra)
 
     def __len__(self):
@@ -98,4 +128,4 @@ class Images(Dataset):
 
     def __getitem__(self, i):
         row = self.table.iloc[i]
-        return self.transform(Image.fromarray(self.raw.data[int(row["index"])])), int(row.label), row.image_id
+        return self.transform(Image.fromarray(self.images[i])), int(row.label), row.image_id

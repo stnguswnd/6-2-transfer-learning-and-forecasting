@@ -1,5 +1,6 @@
 from pathlib import Path
 import time
+import random
 
 import numpy as np
 import pandas as pd
@@ -81,10 +82,28 @@ def run(data_root, work_root, reports, epochs=15, extra=None, only_mode=None, qu
         if backbone:
             groups.append({"params": backbone, "lr": 1e-4 if mode == "finetune" else 1e-3})
         optimizer = torch.optim.AdamW(groups, weight_decay=.01)
-        frozen_before = model.bn1.running_mean.detach().cpu().clone()
+        frozen_before = {name: value.detach().cpu().clone() for name, value in model.named_buffers()
+                         if any(key in name for key in ("running_mean", "running_var", "num_batches_tracked"))}
         history, best, best_epoch = [], float("inf"), None
+        resume_path = work_root / f"vision_{run_id}_resume.pt"
+        start_epoch = 1
+        if resume_path.exists():
+            resumed = torch.load(resume_path, weights_only=True, map_location=device)
+            if resumed["split_hash"] != split_hash:
+                raise ValueError("resume checkpoint split mismatch")
+            model.load_state_dict(resumed["model"])
+            optimizer.load_state_dict(resumed["optimizer"])
+            history, best, best_epoch = resumed["history"], resumed["best"], resumed["best_epoch"]
+            frozen_before = {k:v.cpu() for k,v in resumed["frozen_before"].items()}
+            torch.set_rng_state(resumed["rng"].cpu())
+            if device.type == "cuda":
+                torch.cuda.set_rng_state_all([r.cpu() for r in resumed["cuda_rng"]])
+            random.setstate(resumed["python_rng"])
+            if train.generator is not None:
+                train.generator.set_state(resumed["loader_rng"].cpu())
+            start_epoch = len(history) + 1
         start = time.perf_counter()
-        for epoch in range(1, epochs + 1):
+        for epoch in range(start_epoch, epochs + 1):
             training_mode(model, mode)
             for x, y, _ in train:
                 optimizer.zero_grad()
@@ -103,7 +122,14 @@ def run(data_root, work_root, reports, epochs=15, extra=None, only_mode=None, qu
                 best, best_epoch = row["validation_loss"], epoch
                 torch.save(model.state_dict(), work_root / f"vision_{run_id}.pt")
                 val_p.to_csv(work_root / f"vision_{run_id}_validation.csv", index=False)
-        frozen_delta = float((model.bn1.running_mean.cpu() - frozen_before).abs().max())
+            temporary_resume = resume_path.with_suffix(".tmp")
+            torch.save(dict(model=model.state_dict(), optimizer=optimizer.state_dict(), history=history,
+                       best=best, best_epoch=best_epoch, frozen_before=frozen_before, split_hash=split_hash,
+                       rng=torch.get_rng_state(), cuda_rng=torch.cuda.get_rng_state_all() if device.type=="cuda" else [],
+                       python_rng=random.getstate(), loader_rng=train.generator.get_state() if train.generator is not None else None), temporary_resume)
+            temporary_resume.replace(resume_path)
+        frozen_delta = max(float((value.detach().cpu() - frozen_before[name]).abs().max())
+                           for name, value in model.named_buffers() if name in frozen_before)
         if mode == "probe" and frozen_delta != 0:
             raise AssertionError("frozen BatchNorm changed")
         record = dict(run_id=run_id, mode=mode, epochs=epochs, best_epoch=best_epoch,

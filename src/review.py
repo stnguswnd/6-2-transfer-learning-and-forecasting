@@ -3,9 +3,8 @@ import html
 
 import pandas as pd
 from PIL import Image
-from torchvision.datasets import CIFAR10
 
-from src.vision.data import CLASSES
+from src.vision.data import CLASSES, read_images
 
 TAGS = {"quality", "background_occlusion", "class_similarity", "label_suspicion", "model_limit"}
 COLUMNS = "image_id,file,true_label,predicted_label,confidence,run_id,tag,observation,reviewed".split(",")
@@ -22,14 +21,14 @@ def export(data_root, work_root, destination="local/reviews.csv"):
     if not rows:
         raise ValueError("run vision training before export-errors")
     errors = pd.concat(rows).drop_duplicates("image_id").head(80).copy()
-    raw = CIFAR10(str(Path(data_root) / "cifar"), train=True, download=False)
+    images = read_images(data_root, [int(i.split(":")[1]) for i in errors.image_id])
     gallery = destination.parent / "gallery"
     gallery.mkdir(parents=True, exist_ok=True)
     cards = []
-    for _, row in errors.iterrows():
+    for position, (_, row) in enumerate(errors.iterrows()):
         _, index = row.image_id.split(":")
         filename = row.image_id.replace(":", "_") + ".png"
-        Image.fromarray(raw.data[int(index)]).resize((192, 192)).save(gallery / filename)
+        Image.fromarray(images[position]).resize((192, 192)).save(gallery / filename)
         cards.append(f'<figure><img src="gallery/{filename}"><figcaption>{html.escape(row.image_id)} '
                      f'{CLASSES[int(row.true_label)]} → {CLASSES[int(row.predicted_label)]}; '
                      f'{row.confidence:.3f}; {row.run_id}</figcaption></figure>')
