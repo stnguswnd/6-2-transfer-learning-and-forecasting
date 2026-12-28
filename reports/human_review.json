@@ -1,0 +1,12 @@
+{
+  "mission": "6-2",
+  "status": "review_validated",
+  "generated_utc": "2026-12-28T06:48:43.051275+00:00",
+  "review_count": 30,
+  "review_file": "local/reviews.csv",
+  "review_sha256": "5e39adc03d93fdc3024a9d0d701c2ca2c1e5bd4852a311d0d8892b75dfbf7984",
+  "backup": "local/review_backups/20261228T064829-2f26d2af1a",
+  "scope": "이미지 증강을 바꾸는 후속 학습·성능 비교는 수행하지 않았습니다. 기존 모델과 Test 잠금은 유지됩니다.",
+  "training_performed": false,
+  "overall_mission_pass": false
+}

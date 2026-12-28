@@ -10,6 +10,7 @@ from torch.utils.data import DataLoader
 from torchvision.models import ResNet18_Weights, resnet18
 
 from src.common import read_json, setup, timestamp, write_json
+from src.series.baselines import guard
 from .data import Images
 
 MODES = ("random", "probe", "finetune")
@@ -52,6 +53,9 @@ def predict(model, loader, device):
 
 def run(data_root, work_root, reports, epochs=15, extra=None, only_mode=None, quick=False):
     data_root, work_root, reports = Path(data_root), Path(work_root), Path(reports)
+    if (work_root / "final_lock.json").exists():
+        raise ValueError("Test already opened; train in a new work directory")
+    baseline_time = guard(data_root, work_root, require_vision=True)
     device = setup()
     work_root.mkdir(parents=True, exist_ok=True)
     reports.mkdir(parents=True, exist_ok=True)
@@ -62,7 +66,9 @@ def run(data_root, work_root, reports, epochs=15, extra=None, only_mode=None, qu
         summary_path = work_root / f"vision_{run_id}.json"
         if summary_path.exists():
             record = read_json(summary_path)
-            if record["split_hash"] == split_hash and record["epochs"] == epochs and record["extra"] == extra:
+            if (record["split_hash"] == split_hash and record["epochs"] == epochs
+                    and record["extra"] == extra and record["quick"] == quick
+                    and record.get("baseline_created_utc") == baseline_time):
                 result[run_id] = record
                 continue
             raise ValueError("existing run differs; use another --work-dir to preserve it")
@@ -89,8 +95,9 @@ def run(data_root, work_root, reports, epochs=15, extra=None, only_mode=None, qu
         start_epoch = 1
         if resume_path.exists():
             resumed = torch.load(resume_path, weights_only=True, map_location=device)
-            if resumed["split_hash"] != split_hash:
-                raise ValueError("resume checkpoint split mismatch")
+            if (resumed["split_hash"] != split_hash or resumed.get("extra") != extra or
+                    resumed.get("quick", False) != quick or len(resumed["history"]) > epochs):
+                raise ValueError("resume checkpoint split or configuration mismatch")
             model.load_state_dict(resumed["model"])
             optimizer.load_state_dict(resumed["optimizer"])
             history, best, best_epoch = resumed["history"], resumed["best"], resumed["best_epoch"]
@@ -125,6 +132,7 @@ def run(data_root, work_root, reports, epochs=15, extra=None, only_mode=None, qu
             temporary_resume = resume_path.with_suffix(".tmp")
             torch.save(dict(model=model.state_dict(), optimizer=optimizer.state_dict(), history=history,
                        best=best, best_epoch=best_epoch, frozen_before=frozen_before, split_hash=split_hash,
+                       extra=extra, quick=quick,
                        rng=torch.get_rng_state(), cuda_rng=torch.cuda.get_rng_state_all() if device.type=="cuda" else [],
                        python_rng=random.getstate(), loader_rng=train.generator.get_state() if train.generator is not None else None), temporary_resume)
             temporary_resume.replace(resume_path)
@@ -135,7 +143,8 @@ def run(data_root, work_root, reports, epochs=15, extra=None, only_mode=None, qu
         record = dict(run_id=run_id, mode=mode, epochs=epochs, best_epoch=best_epoch,
                       best_validation_loss=best, split_hash=split_hash, extra=extra,
                       device=str(device), seconds=time.perf_counter()-start, completed_utc=timestamp(),
-                      seed=42, batch=16, head_lr=.001, backbone_lr=(.0001 if mode=="finetune" else .001),
+                      baseline_created_utc=baseline_time,
+                      seed=42, batch=16, head_lr=.001, backbone_lr=groups[1]["lr"] if backbone else None,
                       frozen_bn_max_change=frozen_delta, quick=quick, train_count=len(train.dataset),
                       validation_count=len(validation.dataset), image_size=96)
         write_json(summary_path, record)

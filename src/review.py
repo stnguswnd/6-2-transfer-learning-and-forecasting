@@ -1,5 +1,6 @@
 from pathlib import Path
 import html
+import math
 
 import pandas as pd
 from PIL import Image
@@ -10,8 +11,16 @@ TAGS = {"quality", "background_occlusion", "class_similarity", "label_suspicion"
 COLUMNS = "image_id,file,true_label,predicted_label,confidence,run_id,tag,observation,reviewed".split(",")
 
 
+def gallery_groups(rows, verified):
+    if not verified:
+        return [("Pending verification", rows.head(30))]
+    return [(tag, group) for tag, group in rows.groupby("tag", sort=True)]
+
+
 def export(data_root, work_root, destination="local/reviews.csv"):
     work_root, destination = Path(work_root), Path(destination)
+    if destination.exists():
+        raise FileExistsError("review sheet already exists; use a separate destination to preserve human input")
     rows = []
     for path in sorted(work_root.glob("vision_*_validation.csv")):
         frame = pd.read_csv(path)
@@ -42,8 +51,6 @@ def export(data_root, work_root, destination="local/reviews.csv"):
                      f'{row.confidence:.3f}; {row.run_id}</figcaption></figure>')
     errors["file"] = [str((gallery / (i.replace(":", "_") + ".png")).as_posix()) for i in errors.image_id]
     errors["tag"], errors["observation"], errors["reviewed"] = "", "", False
-    if destination.exists():
-        raise FileExistsError("review sheet already exists; use a separate destination to preserve human input")
     errors[COLUMNS].to_csv(destination, index=False)
     destination.with_suffix(".html").write_text('<!doctype html><meta charset="utf-8"><title>Validation review</title>'
         '<h1>Validation errors — unreviewed</h1><p>태그: '+', '.join(sorted(TAGS))+'</p>'
@@ -61,7 +68,7 @@ def validated(path, work_root, minimum=30):
         raise ValueError("review IDs must be unique")
     if len(reviewed) < minimum:
         raise ValueError(f"MANUAL: {len(reviewed)}/{minimum} distinct human-reviewed errors")
-    if not reviewed.tag.isin(TAGS).all() or (reviewed.observation.str.strip().str.len() == 0).any():
+    if not reviewed.tag.isin(TAGS).all() or (reviewed.observation.astype(str).str.strip().str.len() == 0).any():
         raise ValueError("reviewed rows require allowed tags and observations")
     for _, row in reviewed.iterrows():
         path = Path(work_root) / f"vision_{row.run_id}_validation.csv"
@@ -72,6 +79,8 @@ def validated(path, work_root, minimum=30):
         if len(match) != 1 or int(match.iloc[0].true_label) == int(match.iloc[0].predicted_label):
             raise ValueError("review ID is not a real Validation misclassification")
         for key in ("true_label", "predicted_label"):
-            if int(row[key]) != int(match.iloc[0][key]):
+            if row[key] != match.iloc[0][key]:
                 raise ValueError("review labels differ from saved predictions")
+        if not math.isclose(float(row.confidence), float(match.iloc[0].confidence), rel_tol=1e-5, abs_tol=1e-7):
+            raise ValueError("review confidence differs from saved predictions")
     return reviewed

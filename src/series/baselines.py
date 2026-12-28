@@ -21,6 +21,10 @@ def predict(close):
 def run(data_root, work_root, reports):
     frame, a, manifest = load(data_root)
     work_root, reports = Path(work_root), Path(reports)
+    if (work_root / "baseline.json").exists():
+        guard(data_root, work_root)
+        saved = read_json(work_root / "baseline.json")
+        return saved["metrics"]["Validation"]
     predictions = predict(frame.Close)
     values = {"Date": a["dates"], "split": a["split"], "actual": a["actual"]}
     values.update({name: p[a["target"]] for name, p in predictions.items()})
@@ -34,6 +38,12 @@ def run(data_root, work_root, reports):
     table.to_csv(work_root / "baseline_predictions.csv", index=False)
     record = dict(created_utc=timestamp(), split_hash=manifest["split_hash"],
                   data_hash=manifest["sha256"], metrics=all_metrics)
+    vision_path = Path(data_root) / "vision_manifest.json"
+    if vision_path.exists():
+        vision = read_json(vision_path)
+        record["vision_split_hash"] = vision["split_hash"]
+        write_json(reports / "vision_baseline.json", {"majority_accuracy": vision["majority_accuracy"],
+                                                       "split_hash": vision["split_hash"]})
     write_json(work_root / "baseline.json", record)
     # Test numbers remain in the sealed local record until final candidate locking.
     write_json(reports / "baseline_validation.json", dict(created_utc=record["created_utc"],
@@ -41,9 +51,14 @@ def run(data_root, work_root, reports):
     return all_metrics["Validation"]
 
 
-def guard(data_root, work_root):
+def guard(data_root, work_root, *, require_vision=False):
     _, _, manifest = load(data_root)
     record = read_json(Path(work_root) / "baseline.json")
     if record["split_hash"] != manifest["split_hash"] or record["data_hash"] != manifest["sha256"]:
         raise ValueError("baseline is missing or stale; run baseline before training")
+    if require_vision and "vision_split_hash" not in record:
+        raise ValueError("image baseline missing; prepare both tracks and run baseline in a new work directory")
+    if "vision_split_hash" in record:
+        if read_json(Path(data_root) / "vision_manifest.json")["split_hash"] != record["vision_split_hash"]:
+            raise ValueError("image split differs from baseline")
     return record["created_utc"]

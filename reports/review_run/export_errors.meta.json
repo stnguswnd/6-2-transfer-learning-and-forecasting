@@ -1,0 +1,12 @@
+{
+  "started_utc": "2026-12-28T08:12:59.761494+00:00",
+  "ended_utc": "2026-12-28T08:13:09.208080+00:00",
+  "command": [
+    "python",
+    "main.py",
+    "export-errors",
+    "--reviews",
+    "local/full_review_smoke/original/reviews.csv"
+  ],
+  "exit_code": 0
+}

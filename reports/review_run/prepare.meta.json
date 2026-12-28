@@ -1,0 +1,14 @@
+{
+  "started_utc": "2026-12-28T08:12:23.303610+00:00",
+  "ended_utc": "2026-12-28T08:12:32.159171+00:00",
+  "command": [
+    "python",
+    "main.py",
+    "prepare",
+    "--work-dir",
+    "local/full_review_smoke",
+    "--reports",
+    "local/full_review_smoke/reports"
+  ],
+  "exit_code": 0
+}

@@ -1,0 +1,41 @@
+test_baseline_missing_blocks (test_contracts.CausalTests.test_baseline_missing_blocks) ... ok
+test_boundary_has_previous_history (test_contracts.CausalTests.test_boundary_has_previous_history) ... ok
+test_changed_locked_checkpoint_rejected (test_contracts.CausalTests.test_changed_locked_checkpoint_rejected) ... ok
+test_changed_series_configuration_rejected (test_contracts.CausalTests.test_changed_series_configuration_rejected) ... ok
+test_clean_no_fill_and_duplicates (test_contracts.CausalTests.test_clean_no_fill_and_duplicates) ... ok
+test_constant_scaler_rejected (test_contracts.CausalTests.test_constant_scaler_rejected) ... ok
+test_ema_causal (test_contracts.CausalTests.test_ema_causal) ... ok
+test_ema_first_observation (test_contracts.CausalTests.test_ema_first_observation) ... ok
+test_feature_current_target_invariant (test_contracts.CausalTests.test_feature_current_target_invariant) ... ok
+test_insufficient_history_rejected (test_contracts.CausalTests.test_insufficient_history_rejected) ... ok
+test_manifest_tamper_detected (test_contracts.CausalTests.test_manifest_tamper_detected) ... ok
+test_missing_shift_mutant_is_detected (test_contracts.CausalTests.test_missing_shift_mutant_is_detected) ... ok
+test_naive (test_contracts.CausalTests.test_naive) ... ok
+test_partial_training_not_eligible_for_test (test_contracts.CausalTests.test_partial_training_not_eligible_for_test) ... ok
+test_repeated_baseline_preserves_first_measurement (test_contracts.CausalTests.test_repeated_baseline_preserves_first_measurement) ... ok
+test_scaler_future_invariance (test_contracts.CausalTests.test_scaler_future_invariance) ... ok
+test_sequence_oldest_first (test_contracts.CausalTests.test_sequence_oldest_first) ... ok
+test_series_baseline_alone_cannot_start_vision (test_contracts.CausalTests.test_series_baseline_alone_cannot_start_vision) ... ok
+test_sma (test_contracts.CausalTests.test_sma) ... ok
+test_split_counts (test_contracts.CausalTests.test_split_counts) ... ok
+test_stale_baseline_rejected (test_contracts.CausalTests.test_stale_baseline_rejected) ... ok
+test_frozen_bn_and_head_only (test_contracts.ModelTests.test_frozen_bn_and_head_only) ... ok
+test_gru_output_shape (test_contracts.ModelTests.test_gru_output_shape) ... ok
+test_image_eval_transform_deterministic (test_contracts.ModelTests.test_image_eval_transform_deterministic) ... ok
+test_insufficient_images_rejected (test_contracts.ModelTests.test_insufficient_images_rejected) ... ok
+test_split_disjoint_and_balanced (test_contracts.ModelTests.test_split_disjoint_and_balanced) ... ok
+test_split_reproducible (test_contracts.ModelTests.test_split_reproducible) ... ok
+test_existing_review_blocks_export_before_gallery_writes (test_contracts.ReportTests.test_existing_review_blocks_export_before_gallery_writes) ... ok
+test_fake_review_rejected (test_contracts.ReportTests.test_fake_review_rejected) ... ok
+test_gallery_groups_include_rare_tags (test_contracts.ReportTests.test_gallery_groups_include_rare_tags) ... ok
+test_improvement_zero_and_negative (test_contracts.ReportTests.test_improvement_zero_and_negative) ... ok
+test_invalid_metrics (test_contracts.ReportTests.test_invalid_metrics) ... ok
+test_mape_zero_excluded (test_contracts.ReportTests.test_mape_zero_excluded) ... ok
+test_metrics_values (test_contracts.ReportTests.test_metrics_values) ... ok
+test_review_and_replay_confidence (test_contracts.ReportTests.test_review_and_replay_confidence) ... ok
+test_unreviewed_not_counted (test_contracts.ReportTests.test_unreviewed_not_counted) ... ok
+
+----------------------------------------------------------------------
+Ran 36 tests in 1.242s
+
+OK

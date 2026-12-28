@@ -1,0 +1,29 @@
+{
+  "source": "Yahoo Finance via yfinance: AAPL, auto_adjust=False; 2020-01-01 <= Date < 2025-01-01",
+  "collected_utc": "2026-12-28T04:40:32.812142+00:00",
+  "sha256": "3639d0f4318b171571de5755bd4a5e95724b0f589e34c7a193137448b31e52b7",
+  "split_hash": "067e05e3a77beaf4a21224a69126cc0108d6dfad65d10c68ab3fad471969aed0",
+  "n": 1258,
+  "first": "2020-01-02",
+  "last": "2024-12-31",
+  "counts": {
+    "Train": 850,
+    "Test": 252,
+    "Validation": 126
+  },
+  "cleaning": {
+    "invalid_rows_removed": 0,
+    "duplicate_dates_removed": 0,
+    "fill_method": "none"
+  },
+  "boundaries": [
+    880,
+    1006
+  ],
+  "scaler": {
+    "mean": 134.6220681103793,
+    "std": 30.847639409866364,
+    "fit_first": "2020-01-02",
+    "fit_last": "2023-06-30"
+  }
+}

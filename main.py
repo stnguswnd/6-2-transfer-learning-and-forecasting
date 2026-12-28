@@ -3,7 +3,7 @@ import argparse
 from pathlib import Path
 import shutil
 
-from src.common import read_json, write_json
+from src.common import write_json
 
 
 def main():
@@ -28,6 +28,8 @@ def main():
         parser.error("--quick requires separate --work-dir and --reports")
     if args.command in ("train", "improve") and (work / "final_lock.json").exists():
         parser.error("Test already opened: use a new work/reports directory for new experiments")
+    if args.command == "prepare" and args.csv and (data / "prices.csv").exists():
+        parser.error("use a new --data-dir to preserve existing price data")
     if args.command == "prepare":
         from src.vision import data as vd
         from src.series import data as sd
@@ -42,8 +44,6 @@ def main():
     elif args.command == "baseline":
         from src.series.baselines import run
         print(run(data, work, reports))
-        vision = read_json(data / "vision_manifest.json")
-        write_json(reports / "vision_baseline.json", {"majority_accuracy": vision["majority_accuracy"], "split_hash": vision["split_hash"]})
     elif args.command == "train":
         from src.series.baselines import guard
         guard(data, work)
@@ -69,7 +69,9 @@ def main():
             counts = reviewed.tag.value_counts()
             write_json(reports / "tag_counts.json", {"counts": counts.to_dict(), "denominator": len(reviewed)})
             if args.command == "improve":
+                from src.series.baselines import guard
                 from src.vision.train import run
+                guard(data, work)
                 print(run(data, work, reports, args.epochs, extra=counts.index[0], only_mode="finetune", quick=args.quick))
     elif args.command == "evaluate":
         from src.evaluate import run

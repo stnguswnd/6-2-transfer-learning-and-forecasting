@@ -1,1 +1,31 @@
 image_id,file,true_label,predicted_label,confidence,run_id,tag,observation,reviewed
+train:4799,local/gallery/train_4799.png,0,1,0.26522493,random,quality,화질이 너무 안좋았음,True
+train:27797,local/gallery/train_27797.png,1,0,0.5193958,finetune,class_similarity,귀가 고양이 처럼 생김,True
+train:35956,local/gallery/train_35956.png,2,0,0.69819736,finetune,class_similarity,털이랑 귀가 고양이 같이 생김,True
+train:6117,local/gallery/train_6117.png,3,1,0.9323475,finetune,class_similarity,이건 좀 큰 개 같이 생김.,True
+train:4819,local/gallery/train_4819.png,4,2,0.4898433,finetune,model_limit,이건 모델이 틀린듯,True
+train:8609,local/gallery/train_8609.png,0,3,0.32108548,random,model_limit,이것도 모델의 학습 부족인 듯 함.,True
+train:12890,local/gallery/train_12890.png,1,4,0.8512119,finetune,model_limit,모델의 학습 부족,True
+train:39169,local/gallery/train_39169.png,2,3,0.2799809,random,class_similarity,새끼 말 같은 느낌이 있음,True
+train:24406,local/gallery/train_24406.png,3,2,0.6171439,probe,model_limit,모델의 학습 부족,True
+train:1440,local/gallery/train_1440.png,4,0,0.29093677,finetune,model_limit,모델의 학습 부족,True
+train:46286,local/gallery/train_46286.png,0,1,0.88188285,finetune,model_limit,모델의 학습 부족,True
+train:38199,local/gallery/train_38199.png,1,3,0.3045311,random,model_limit,모델의 학습 부족,True
+train:45668,local/gallery/train_45668.png,2,3,0.27723563,random,class_similarity,뒷 모습이 말처럼 보이기도 함.,True
+train:38729,local/gallery/train_38729.png,3,0,0.5194858,finetune,quality,화질이 너무 안좋음,True
+train:17949,local/gallery/train_17949.png,4,3,0.52536434,random,class_similarity,얼굴밖에 안나와서 말처럼 보임.,True
+train:45379,local/gallery/train_45379.png,0,4,0.6698412,finetune,background_occlusion,주변이 복잡함.,True
+train:24314,local/gallery/train_24314.png,1,3,0.32014272,random,model_limit,모델의 학습 부족,True
+train:1069,local/gallery/train_1069.png,2,3,0.418316,random,model_limit,모델의 학습 부족,True
+train:2370,local/gallery/train_2370.png,3,0,0.66752064,finetune,model_limit,모델의 학습 부족,True
+train:45006,local/gallery/train_45006.png,4,3,0.33071843,random,model_limit,모델의 학습 부족,True
+train:46882,local/gallery/train_46882.png,0,3,0.48014387,random,background_occlusion,주변 배경이 좀 헷갈림.,True
+train:35125,local/gallery/train_35125.png,1,3,0.4844482,random,model_limit,모델의 학습 부족,True
+train:11226,local/gallery/train_11226.png,2,3,0.3941714,finetune,class_similarity,다리가 길어 말처럼 생김.,True
+train:16914,local/gallery/train_16914.png,3,1,0.8027341,finetune,class_similarity,고양이나 개처럼 보일 수 있음.,True
+train:7868,local/gallery/train_7868.png,4,2,0.36093268,random,model_limit,모델의 학습 부족,True
+train:43339,local/gallery/train_43339.png,0,3,0.5114269,finetune,quality,화질이 좀 안좋음.,True
+train:11405,local/gallery/train_11405.png,1,3,0.4584034,random,model_limit,모델의 학습 부족,True
+train:6421,local/gallery/train_6421.png,2,1,0.2699569,random,model_limit,모델의 학습 부족,True
+train:35122,local/gallery/train_35122.png,3,4,0.30126885,random,model_limit,모델의 학습 부족,True
+train:23003,local/gallery/train_23003.png,4,3,0.26529658,random,model_limit,모델의 학습 부족,True

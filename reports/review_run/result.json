@@ -1,0 +1,21 @@
+{
+  "scope": "Validation only after original Test disclosure",
+  "n": 1500,
+  "review_sha256": "5e39adc03d93fdc3024a9d0d701c2ca2c1e5bd4852a311d0d8892b75dfbf7984",
+  "tag_counts": {
+    "model_limit": 17,
+    "class_similarity": 8,
+    "quality": 3,
+    "background_occlusion": 2
+  },
+  "extra": "model_limit",
+  "split_hash": "cd10070308d2ac0b29a18d1625b633b5f0ba312e945aefe66e21c2c414dfefd0",
+  "original_lock_sha256": "d39e7b41b6e6fa026c9310609d67490fb38779ac29108c7daf613f89c3d3100c",
+  "original_accuracy": 0.7026666666666667,
+  "new_accuracy": 0.662,
+  "change_pp": -4.066666666666663,
+  "corrected": 137,
+  "regressed": 198,
+  "original_ce": 0.8536763992089642,
+  "new_ce": 0.9499406173111153
+}

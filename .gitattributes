@@ -1,0 +1,3 @@
+# Keep the byte streams used by the data manifests intact.
+/local/data/** -text whitespace=cr-at-eol
+/local/data/cifar/cifar-10-batches-py/*batch* -diff

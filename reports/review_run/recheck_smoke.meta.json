@@ -1,0 +1,21 @@
+{
+  "started_utc": "2026-12-28T09:18:08.231260+00:00",
+  "ended_utc": "2026-12-28T09:18:20.136820+00:00",
+  "command": [
+    "python",
+    "main.py",
+    "train",
+    "--track",
+    "both",
+    "--quick",
+    "--epochs",
+    "1",
+    "--series-epochs",
+    "1",
+    "--work-dir",
+    "local/recheck_v2",
+    "--reports",
+    "local/recheck_v2/reports"
+  ],
+  "exit_code": 0
+}

@@ -7,6 +7,7 @@
 - delta loss의 긴 y축 설명이 최초 렌더링에서 일부 잘린 것을 확인했다. 저장에 `bbox_inches="tight"`를 적용한 후 다시 열어 전체 `MSE (standardized target)`가 보임을 확인했다.
 - forecast: 실제는 파랑, 예측은 빨강 점선, USD 단위와 Test 날짜, 1단계 예측 조건 및 범례가 보임.
 - baseline_errors: 동일 날짜의 9개 방법, MAE/RMSE 두 패널, USD 단위와 모든 방법명이 보임.
-- tag_gallery: 30개 실제 Validation 오류의 ID/정답→예측, 다섯 클래스 매핑, **UNREVIEWED** 상태가 보임. 클래스 매핑을 추가한 최종본도 다시 열었다.
+- 태그별 갤러리는 검토한 30개 ID를 배경·가림 2, 클래스 유사성 8, 모델 한계 17, 품질 3으로 묶었다. 범례와 ID, 정답→예측이 잘리지 않는지 확인했다.
+- 후속 실험의 `vision_finetune_improved_loss.png`에서 Train/Validation 두 곡선과 15 epochs가 보인다. 5번째 epoch 이후 Validation 손실이 다시 높아지는 경향을 수치표와 대조했다.
 
-이 검토는 그림의 기술적 가독성 확인이다. 사람이 각 오분류의 원인을 관찰하여 태깅한 것으로 세지 않는다. 태그별 인간 검토는 별도 MANUAL 항목이다.
+원문 대조 후 새로 생긴 후속 손실 그림을 포함해 PNG 9개를 다시 열었다. 이 확인은 그림의 가독성 검사이며 [사람 검토 30건](MANUAL_REVIEW.md)은 별도로 집계했다.

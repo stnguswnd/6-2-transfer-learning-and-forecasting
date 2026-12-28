@@ -36,11 +36,14 @@ def run(data_root, work_root, reports, epochs=80, delta=False, quick=False):
     baseline_time = guard(data_root, work_root)
     _, a, manifest = load(data_root)
     work_root, reports = Path(work_root), Path(reports)
+    if (work_root / "final_lock.json").exists():
+        raise ValueError("Test already opened; train in a new work directory")
     run_id = "delta" if delta else "level"
     summary_path = work_root / f"series_{run_id}.json"
     if summary_path.exists():
         record = read_json(summary_path)
-        if record["split_hash"] != manifest["split_hash"] or record["max_epochs"] != epochs or record["quick"] != quick:
+        if (record["split_hash"] != manifest["split_hash"] or record["max_epochs"] != epochs
+                or record["quick"] != quick or record.get("baseline_created_utc") != baseline_time):
             raise ValueError("series run has a different split or configuration; use a new work directory")
         return record
     device = setup()

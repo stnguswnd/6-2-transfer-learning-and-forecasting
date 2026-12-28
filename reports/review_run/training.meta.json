@@ -1,0 +1,10 @@
+{
+  "started_utc": "2026-12-28T08:09:15.499580+00:00",
+  "ended_utc": "2026-12-28T08:13:49.544155+00:00",
+  "command": [
+    "python",
+    "-m",
+    "src.followup"
+  ],
+  "exit_code": 0
+}

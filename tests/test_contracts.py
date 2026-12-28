@@ -142,6 +142,42 @@ class CausalTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "candidate changed"):
                 evaluate(p / "data", p / "work", p / "reports")
 
+    def test_repeated_baseline_preserves_first_measurement(self):
+        from src.series.baselines import run
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d); fixture().to_csv(p / "input.csv", index=False)
+            prepare(p / "data", p / "input.csv", "synthetic unit fixture")
+            vision = p / "data/vision_manifest.json"
+            write_json(vision, {"majority_accuracy": .2, "split_hash": "original"})
+            run(p / "data", p / "work", p / "reports")
+            before = digest(p / "work/baseline.json")
+            run(p / "data", p / "work", p / "reports")
+            self.assertEqual(digest(p / "work/baseline.json"), before)
+            write_json(vision, {"majority_accuracy": .2, "split_hash": "new"})
+            with self.assertRaisesRegex(ValueError, "image split"):
+                guard(p / "data", p / "work")
+
+    def test_series_baseline_alone_cannot_start_vision(self):
+        from src.series.baselines import run as baseline
+        from src.vision.train import run as train
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d); fixture().to_csv(p / "input.csv", index=False)
+            prepare(p / "data", p / "input.csv", "synthetic unit fixture")
+            baseline(p / "data", p / "work", p / "reports")
+            write_json(p / "data/vision_manifest.json", {"split_hash": "added_later"})
+            with self.assertRaisesRegex(ValueError, "image baseline missing"):
+                train(p / "data", p / "work", p / "reports")
+
+    def test_partial_training_not_eligible_for_test(self):
+        from src.evaluate import run
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d)
+            write_json(p / "vision_random.json", {"run_id": "random", "quick": False})
+            write_json(p / "series_level.json", {"run_id": "level", "quick": False})
+            with self.assertRaisesRegex(ValueError, "complete real"):
+                run(p, p, p)
+            self.assertFalse((p / "final_lock.json").exists())
+
 
 class ModelTests(unittest.TestCase):
     def test_split_disjoint_and_balanced(self):
@@ -179,6 +215,41 @@ class ModelTests(unittest.TestCase):
 
 
 class ReportTests(unittest.TestCase):
+    def test_existing_review_blocks_export_before_gallery_writes(self):
+        from src.review import export
+        with tempfile.TemporaryDirectory() as d:
+            sheet = Path(d) / "reviews.csv"
+            sheet.write_text("existing")
+            with self.assertRaises(FileExistsError):
+                export(d, d, sheet)
+            self.assertEqual(sheet.read_text(), "existing")
+            self.assertFalse((sheet.parent / "gallery").exists())
+
+    def test_review_and_replay_confidence(self):
+        from src.followup import verify_predictions
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d)
+            row = dict(image_id="train:10", file="test.png", true_label=1, predicted_label=0,
+                       confidence=.8, run_id="random", tag="quality", observation="test", reviewed=True)
+            old = pd.DataFrame([row])
+            old.to_csv(p / "reviews.csv", index=False)
+            old.to_csv(p / "vision_random_validation.csv", index=False)
+            self.assertEqual(len(validated(p / "reviews.csv", p, minimum=1)), 1)
+            new = old.assign(confidence=.81)
+            new.to_csv(p / "vision_random_validation.csv", index=False)
+            with self.assertRaisesRegex(ValueError, "confidence"):
+                validated(p / "reviews.csv", p, minimum=1)
+            with self.assertRaisesRegex(ValueError, "predictions changed"):
+                verify_predictions(old, new)
+
+    def test_gallery_groups_include_rare_tags(self):
+        from src.review import gallery_groups
+        rows = pd.DataFrame({"tag": ["quality"] + ["model_limit"] * 30 + ["quality", "class_similarity"]})
+        groups = gallery_groups(rows, True)
+        self.assertEqual({key: len(value) for key, value in groups},
+                         {"quality": 2, "model_limit": 30, "class_similarity": 1})
+        self.assertEqual(list(groups[-1][1].index), [0, 31])
+
     def test_metrics_values(self):
         m = metrics([1, 3], [2, 1])
         self.assertEqual(m["MAE"], 1.5)

@@ -1,5 +1,9 @@
 {
-  "status": "MANUAL",
-  "counts": {},
-  "denominator": 0
+  "counts": {
+    "model_limit": 17,
+    "class_similarity": 8,
+    "quality": 3,
+    "background_occlusion": 2
+  },
+  "denominator": 30
 }

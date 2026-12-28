@@ -1,0 +1,21 @@
+{
+  "run_id": "finetune_improved",
+  "mode": "finetune",
+  "epochs": 15,
+  "best_epoch": 5,
+  "best_validation_loss": 0.9499406173111153,
+  "split_hash": "cd10070308d2ac0b29a18d1625b633b5f0ba312e945aefe66e21c2c414dfefd0",
+  "extra": "model_limit",
+  "device": "cpu",
+  "seconds": 235.59273559999997,
+  "completed_utc": "2026-12-28T08:13:48.974042+00:00",
+  "seed": 42,
+  "batch": 16,
+  "head_lr": 0.001,
+  "backbone_lr": 0.0001,
+  "frozen_bn_max_change": 195.0,
+  "quick": false,
+  "train_count": 200,
+  "validation_count": 1500,
+  "image_size": 96
+}
