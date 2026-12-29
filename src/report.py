@@ -185,6 +185,6 @@ def run(data_root, work_root, reports, figures, reviews="local/reviews.csv"):
                 (f"사람이 검토한 {review_count}건을 저장된 Validation 오분류와 대조했다. [태그 통계](tag_counts.json)와 [검토 기록](MANUAL_REVIEW.md)을 참조한다."
                  if review_count else "검토 기준을 충족하지 못했다. [진단 보고서](diagnosis.md)에서 사유를 확인한다."),
                 "모델과 원본 데이터는 local/에만 있고, 출처/해시/분할/epoch 곡선/예측표는 reports/에 남긴다.",
-                "단위 테스트는 tests.log, 새 clone 재현은 reproduction.md를 확인한다. 원격 미설정이며 push는 수행하지 않았다."]
+                "실행 명령·환경·종료코드는 실행 기록을 확인한다. 이 보고서는 Git 원격 설정이나 push 여부를 판정하지 않는다."]
     (reports / "results.md").write_text("\n".join(summary)+"\n", encoding="utf-8")
     return result

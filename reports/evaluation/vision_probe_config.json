@@ -1,0 +1,22 @@
+{
+  "run_id": "probe",
+  "mode": "probe",
+  "epochs": 15,
+  "best_epoch": 9,
+  "best_validation_loss": 0.8010149279366221,
+  "split_hash": "cd10070308d2ac0b29a18d1625b633b5f0ba312e945aefe66e21c2c414dfefd0",
+  "extra": null,
+  "device": "cuda",
+  "seconds": 7.710389670999575,
+  "completed_utc": "2026-12-29T05:50:24.316580+00:00",
+  "baseline_created_utc": "2026-12-29T05:50:02.775477+00:00",
+  "seed": 42,
+  "batch": 16,
+  "head_lr": 0.001,
+  "backbone_lr": null,
+  "frozen_bn_max_change": 0.0,
+  "quick": false,
+  "train_count": 200,
+  "validation_count": 1500,
+  "image_size": 96
+}

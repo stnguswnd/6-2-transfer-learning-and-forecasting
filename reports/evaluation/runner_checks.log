@@ -1,0 +1,3 @@
+PASS: existing reports directory rejected before training; original metrics bytes unchanged.
+PASS: non-positive epoch count rejected before training.
+No additional model training was performed for these checks.

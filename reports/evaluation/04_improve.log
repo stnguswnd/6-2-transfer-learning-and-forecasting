@@ -1,0 +1,4 @@
+series delta 1: Train 0.00805376 Validation 0.00488091
+series delta 5: Train 0.0104261 Validation 0.00670134
+series delta 10: Train 0.00791868 Validation 0.00498707
+{'run_id': 'delta', 'best_epoch': 1, 'epochs': 11, 'max_epochs': 80, 'baseline_created_utc': '2026-12-29T05:50:02.775477+00:00', 'completed_utc': '2026-12-29T05:50:38.795431+00:00', 'split_hash': '067e05e3a77beaf4a21224a69126cc0108d6dfad65d10c68ab3fad471969aed0', 'validation_metrics': {'MAE': 1.6554504654404534, 'RMSE': 2.1551236563048346, 'MAPE': 0.9070285715353318, 'MAPE_excluded_zero': 0, 'n': 126}, 'hidden': 32, 'window': 30, 'lr': 0.001, 'delta': True, 'device': 'cuda', 'seconds': 0.4245792040001106, 'quick': False, 'train_count': 850, 'validation_count': 126, 'seed': 42, 'improvement_reason': 'Predict day-to-day delta to remove price-level extrapolation; same GRU and split'}
